@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Модуль 2: Сложение и вычитание дробей — Интерактив</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .presentation-container {
+            max-width: 1100px;
+            width: 100%;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .slide {
+            display: none;
+            padding: 40px 50px;
+            min-height: 520px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .slide.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #1e3c72;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            color: #2a5298;
+            margin-bottom: 20px;
+            border-left: 6px solid #ff9800;
+            padding-left: 20px;
+        }
+
+        h3 {
+            font-size: 1.4rem;
+            color: #333;
+            margin: 15px 0;
+        }
+
+        .formula {
+            font-size: 2rem;
+            background: #f0f4ff;
+            display: inline-block;
+            padding: 15px 25px;
+            border-radius: 20px;
+            font-family: monospace;
+            margin: 20px 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .example {
+            background: #e8f5e9;
+            padding: 15px 20px;
+            border-radius: 20px;
+            margin: 15px 0;
+            font-size: 1.2rem;
+        }
+
+        .task {
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+            border-left: 8px solid #ff9800;
+        }
+
+        .interactive-block {
+            background: #e3f2fd;
+            padding: 20px;
+            border-radius: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .fraction-input {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            margin: 15px 0;
+        }
+
+        .fraction-input input {
+            width: 70px;
+            padding: 10px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 2px solid #2a5298;
+            border-radius: 10px;
+        }
+
+        button {
+            background: #2a5298;
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 40px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-weight: bold;
+            margin: 5px;
+        }
+
+        button:hover {
+            background: #ff9800;
+            transform: scale(1.02);
+        }
+
+        .quiz-option {
+            display: inline-block;
+            background: #f1f1f1;
+            margin: 10px;
+            padding: 12px 25px;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1.1rem;
+        }
+
+        .quiz-option:hover {
+            background: #ff9800;
+            color: white;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            display: none;
+            font-weight: bold;
+        }
+
+        .correct {
+            background: #c8e6c9;
+            color: #2e7d32;
+        }
+
+        .wrong {
+            background: #ffcdd2;
+            color: #c62828;
+        }
+
+        .visual-fraction {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .circle {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: #ffcc80;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid #ff9800;
+        }
+
+        .fill {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ff9800;
+            transition: height 0.3s;
+        }
+
+        .drag-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .drag-item {
+            background: #2a5298;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 15px;
+            cursor: grab;
+            font-size: 1.3rem;
+            font-weight: bold;
+            user-select: none;
+            text-align: center;
+        }
+
+        .drag-item:active {
+            cursor: grabbing;
+        }
+
+        .drop-zone {
+            background: #f0f4ff;
+            border: 3px dashed #2a5298;
+            padding: 15px;
+            border-radius: 20px;
+            min-height: 100px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px 50px 30px;
+            background: #f8f9fc;
+            border-top: 1px solid #ddd;
+        }
+
+        .page-indicator {
+            text-align: center;
+            padding: 10px;
+            background: #f0f2f5;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .score {
+            font-size: 1.2rem;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+<div class="presentation-container">
+    <div class="slide active" id="slide1">
+        <h1>📐 Действия с дробями</h1>
+        <h3>Сложение и вычитание с одинаковыми знаменателями</h3>
+        <p style="font-size: 1.2rem; margin-top: 30px;">Модуль 2<br>Курс «Обыкновенные дроби»</p>
+        <div class="interactive-block">
+            <p>👇 Нажми на кнопку, чтобы начать!</p>
+            <button onclick="changeSlide(1)">Старт ➡</button>
+        </div>
+    </div>
+
+    <div class="slide" id="slide2">
+        <h2>🔁 Что такое дробь?</h2>
+        <div class="visual-fraction">
+            <div class="circle" id="circle1"></div>
+            <div class="circle" id="circle2"></div>
+        </div>
+        <div class="formula">числитель<br>———<br>знаменатель</div>
+        <div class="interactive-block">
+            <p><strong>Попробуй сам:</strong> выбери дробь, чтобы закрасить круг</p>
+            <button onclick="fillCircle(1, 4)">1/4</button>
+            <button onclick="fillCircle(2, 4)">2/4</button>
+            <button onclick="fillCircle(3, 4)">3/4</button>
+            <button onclick="fillCircle(4, 4)">4/4</button>
+        </div>
+    </div>
+
+    <div class="slide" id="slide3">
+        <h2>➕ Правило сложения</h2>
+        <div class="formula">a/c + b/c = (a+b)/c</div>
+        <p>Числители складываем, знаменатель <strong>не меняем</strong>!</p>
+        <div class="example">📌 Пример: 2/7 + 3/7 = 5/7</div>
+        <div class="interactive-block">
+            <p><strong>Реши сам:</strong> 1/5 + 2/5 = ?</p>
+            <div class="fraction-input">
+                <input type="number" id="sumNum" placeholder="числитель"> / <span>5</span>
+                <button onclick="checkSum()">Проверить</button>
+            </div>
+            <div id="sumFeedback" class="feedback"></div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide4">
+        <h2>🍕 Задача на сложение</h2>
+        <div class="task">
+            <p>Пиццу разрезали на 8 кусков. Ваня съел 2/8, Петя съел 3/8.</p>
+            <p><strong>Какую часть пиццы съели вместе?</strong></p>
+        </div>
+        <div class="interactive-block">
+            <div class="fraction-input">
+                <input type="number" id="pizzaNum" placeholder="числитель"> / <span>8</span>
+                <button onclick="checkPizza()">Проверить</button>
+            </div>
+            <div id="pizzaFeedback" class="feedback"></div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide5">
+        <h2>➖ Правило вычитания</h2>
+        <div class="formula">a/c - b/c = (a-b)/c</div>
+        <p>Числители вычитаем, знаменатель <strong>не меняем</strong>!</p>
+        <div class="example">📌 Пример: 6/9 - 2/9 = 4/9</div>
+        <div class="interactive-block">
+            <p><strong>Реши сам:</strong> 7/10 - 3/10 = ?</p>
+            <div class="fraction-input">
+                <input type="number" id="subNum" placeholder="числитель"> / <span>10</span>
+                <button onclick="checkSub()">Проверить</button>
+            </div>
+            <div id="subFeedback" class="feedback"></div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide6">
+        <h2>💧 Задача на вычитание</h2>
+        <div class="task">
+            <p>В бочке было 9/12 воды. На полив израсходовали 5/12.</p>
+            <p><strong>Сколько воды осталось?</strong></p>
+        </div>
+        <div class="interactive-block">
+            <div class="fraction-input">
+                <input type="number" id="waterNum" placeholder="числитель"> / <span>12</span>
+                <button onclick="checkWater()">Проверить</button>
+            </div>
+            <div id="waterFeedback" class="feedback"></div>
+            <button onclick="showHint()">Подсказка</button>
+        </div>
+    </div>
+
+    <div class="slide" id="slide7">
+        <h2>⚠️ Найди ошибку!</h2>
+        <div class="example" style="background:#ffebee;">❌ Ученик написал: 2/5 + 1/5 = 3/10</div>
+        <div class="interactive-block">
+            <p><strong>Что он сделал не так?</strong></p>
+            <div class="quiz-option" onclick="checkMistake('wrongDenom')">Сложил знаменатели</div>
+            <div class="quiz-option" onclick="checkMistake('wrongNum')">Неправильно сложил числители</div>
+            <div class="quiz-option" onclick="checkMistake('correct')">Всё верно</div>
+            <div id="mistakeFeedback" class="feedback"></div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide8">
+        <h2>🎂 Когда ответ — целое число</h2>
+        <div class="formula">3/4 + 1/4 = 4/4 = 1</div>
+        <div class="interactive-block">
+            <p><strong>Собери дробь, равную 1:</strong></p>
+            <div class="drag-container">
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="drag1">1/4</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="drag2">2/4</div>
+                <div class="drag-item" draggable="true" ondragstart="drag(event)" id="drag3">3/4</div>
+            </div>
+            <p>Перетащи сюда дроби, чтобы получить 1 целое:</p>
+            <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)" id="dropZone"></div>
+            <div id="dragFeedback" class="feedback"></div>
+        </div>
+    </div>
+
+    <div class="slide" id="slide9">
+        <h2>🧠 Проверь себя</h2>
+        <div class="task">
+            <p><strong>Вопрос 1:</strong> 5/9 + 2/9 = ?</p>
+            <div class="quiz-option" onclick="checkTest(1, 'A')">A) 7/18</div>
+            <div class="quiz-option" onclick="checkTest(1, 'B')">B) 7/9</div>
+            <div class="quiz-option" onclick="checkTest(1, 'C')">C) 3/9</div>
+        </div>
+        <div class="task">
+            <p><strong>Вопрос 2:</strong> 8/10 - 3/10 = ?</p>
+            <div class="quiz-option" onclick="checkTest(2, 'A')">A) 5/10</div>
+            <div class="quiz-option" onclick="checkTest(2, 'B')">B) 11/10</div>
+            <div class="quiz-option" onclick="checkTest(2, 'C')">C) 5/20</div>
+        </div>
+        <div id="testFeedback" class="feedback"></div>
+        <div class="score" id="scoreDisplay">✅ Правильных ответов: 0 / 2</div>
+    </div>
+
+    <div class="slide" id="slide10">
+        <h2>🏆 Итоги модуля 2</h2>
+        <ul style="font-size: 1.2rem; line-height: 2;">
+            <li>✓ Складываем дроби с одинаковым знаменателем</li>
+            <li>✓ Вычитаем дроби с одинаковым знаменателем</li>
+            <li>✓ Знаменатель не меняется!</li>
+            <li>✓ Умеем решать задачи из жизни</li>
+        </ul>
+        <div class="interactive-block">
+            <p>🎉 Ты молодец! Пройди тест ещё раз или переходи к следующему модулю.</p>
+            <button onclick="resetTest()">Сбросить тест</button>
+        </div>
+        <br>
+        <p style="font-size: 1.3rem; text-align: center;">🎓 Спасибо за внимание!</p>
+    </div>
+
+    <div class="nav-buttons">
+        <button onclick="changeSlide(-1)">◀ Назад</button>
+        <button onclick="changeSlide(1)">Вперед ▶</button>
+    </div>
+    <div class="page-indicator" id="pageIndicator">Слайд 1 / 10</div>
+</div>
+
+<script>
+    let currentSlide = 1;
+    const totalSlides = 10;
+    let testScore = 0;
+    let testAnswered1 = false;
+    let testAnswered2 = false;
+
+    function showSlide(n) {
+        document.querySelectorAll('.slide').forEach((slide, index) => {
+            slide.classList.remove('active');
+            if (index + 1 === n) slide.classList.add('active');
+        });
+        document.getElementById('pageIndicator').innerText = `Слайд ${n} / ${totalSlides}`;
+        currentSlide = n;
+        if (n === 2) drawCircles();
+    }
+
+    function changeSlide(direction) {
+        let newSlide = currentSlide + direction;
+        if (newSlide < 1) newSlide = 1;
+        if (newSlide > totalSlides) newSlide = totalSlides;
+        showSlide(newSlide);
+    }
+
+    function drawCircles() {
+        for (let i = 1; i <= 2; i++) {
+            let circle = document.getElementById(`circle${i}`);
+            if (circle) {
+                circle.innerHTML = '<div class="fill" style="height: 0%"></div>';
+            }
+        }
+    }
+
+    function fillCircle(parts, total) {
+        let percent = (parts / total) * 100;
+        let circle = document.getElementById('circle1');
+        if (circle) {
+            circle.innerHTML = `<div class="fill" style="height: ${percent}%; width: 100%;"></div>`;
+        }
+        let feedback = document.createElement('div');
+        feedback.className = 'feedback correct';
+        feedback.innerText = `✅ Закрашено ${parts}/${total}`;
+        feedback.style.display = 'block';
+        document.querySelector('#slide2 .interactive-block').appendChild(feedback);
+        setTimeout(() => feedback.remove(), 1500);
+    }
+
+    function checkSum() {
+        let num = parseInt(document.getElementById('sumNum').value);
+        let fb = document.getElementById('sumFeedback');
+        if (num === 3) {
+            fb.className = 'feedback correct';
+            fb.innerText = '✅ Верно! 1/5 + 2/5 = 3/5';
+        } else {
+            fb.className = 'feedback wrong';
+            fb.innerText = '❌ Неверно. 1/5 + 2/5 = 3/5 (числители складываем, знаменатель 5)';
+        }
+        fb.style.display = 'block';
+        setTimeout(() => fb.style.display = 'none', 2000);
+    }
+
+    function checkPizza() {
+        let num = parseInt(document.getElementById('pizzaNum').value);
+        let fb = document.getElementById('pizzaFeedback');
+        if (num === 5) {
+            fb.className = 'feedback correct';
+            fb.innerText = '✅ Верно! 2/8 + 3/8 = 5/8 пиццы';
+        } else {
+            fb.className = 'feedback wrong';
+            fb.innerText = '❌ Неверно. Нужно сложить числители: 2+3=5, знаменатель 8 → 5/8';
+        }
+        fb.style.display = 'block';
+        setTimeout(() => fb.style.display = 'none', 2000);
+    }
+
+    function checkSub() {
+        let num = parseInt(document.getElementById('subNum').value);
+        let fb = document.getElementById('subFeedback');
+        if (num === 4) {
+            fb.className = 'feedback correct';
+            fb.innerText = '✅ Верно! 7/10 - 3/10 = 4/10 = 2/5';
+        } else {
+            fb.className = 'feedback wrong';
+            fb.innerText = '❌ Неверно. Вычитаем числители: 7-3=4, знаменатель 10 → 4/10';
+        }
+        fb.style.display = 'block';
+        setTimeout(() => fb.style.display = 'none', 2000);
+    }
+
+    function checkWater() {
+        let num = parseInt(document.getElementById('waterNum').value);
+        let fb = document.getElementById('waterFeedback');
+        if (num === 4) {
+            fb.className = 'feedback correct';
+            fb.innerText = '✅ Верно! 9/12 - 5/12 = 4/12 = 1/3 бочки';
+        } else {
+            fb.className = 'feedback wrong';
+            fb.innerText = '❌ Неверно. 9-5=4 → 4/12 = 1/3';
+        }
+        fb.style.display = 'block';
+        setTimeout(() => fb.style.display = 'none', 2000);
+    }
+
+    function showHint() {
+        let fb = document.getElementById('waterFeedback');
+        fb.className = 'feedback correct';
+        fb.innerText = '💡 Подсказка: 9/12 - 5/12 = (9-5)/12 = 4/12 = 1/3';
+        fb.style.display = 'block';
+        setTimeout(() => fb.style.display = 'none', 2000);
+    }
+
+    function checkMistake(answer) {
+        let fb = document.getElementById('mistakeFeedback');
+        if (answer === 'wrongDenom') {
+            fb.className = 'feedback correct';
+            fb.innerText = '✅ Правильно! Нельзя складывать знаменатели. Верно: 2/5+1/5=3/5';
+        } else {
+            fb.className = 'feedback wrong';
+            fb.innerText = '❌ Нет. Ошибка в том, что ученик сложил знаменатели (5+5=10)';
+        }
+        fb.style.display = 'block';
+        setTimeout(() => fb.style.display = 'none', 2000);
+    }
+
+    function allowDrop(e) { e.preventDefault(); }
+    function drag(e) { e.dataTransfer.setData("text", e.target.innerText); }
+    function drop(e) {
+        e.preventDefault();
+        let data = e.dataTransfer.getData("text");
+        let dropZone = document.getElementById('dropZone');
+        let existing = dropZone.innerText;
+        
+        // Парсим дробь
+        let parts = data.split('/');
+        let num = parseInt(parts[0]);
+        let den = parseInt(parts[1]);
+        
+        let currentSum = 0;
+        if (existing.includes('/')) {
+            let existingParts = existing.split('/');
+            currentSum = parseInt(existingParts[0]) / parseInt(existingParts[1]);
+        }
+        
+        let newSum = currentSum + num/den;
+        let fb = document.getElementById('dragFeedback');
+        
+        if (newSum <= 1) {
+            dropZone.innerHTML = (dropZone.innerHTML ? dropZone.innerHTML + ' + ' : '') + data;
+            if (Math.abs(newSum - 1) < 0.01) {
+                fb.className = 'feedback correct';
+                fb.innerText = '🎉 Отлично! Ты собрал 1 целое!';
+                fb.style.display = 'block';
+            } else {
+                fb.className = 'feedback correct';
+                fb.innerText = `✔ Сумма = ${newSum}. Добавь ещё дробей, чтобы получить 1.`;
+                fb.style.display = 'block';
+            }
+        } else {
+            fb.className = 'feedback wrong';
+            fb.innerText = '❌ Сумма больше 1! Попробуй другие дроби.';
+            fb.style.display = 'block';
+        }
+        setTimeout(() => fb.style.display = 'none', 2000);
+    }
+
+    function checkTest(question, answer) {
+        let fb = document.getElementById('testFeedback');
+        if (question === 1 && !testAnswered1) {
+            if (answer === 'B') {
+                testScore++;
+                fb.className = 'feedback correct';
+                fb.innerText = '✅ Вопрос 1 верно! 5/9+2/9=7/9';
+            } else {
+                fb.className = 'feedback wrong';
+                fb.innerText = '❌ Вопрос 1: 5/9+2/9=7/9';
+            }
+            testAnswered1 = true;
+            fb.style.display = 'block';
+            setTimeout(() => fb.style.display = 'none', 1500);
+        } else if (question === 2 && !testAnswered2) {
+            if (answer === 'A') {
+                testScore++;
+                fb.className = 'feedback correct';
+                fb.innerText = '✅ Вопрос 2 верно! 8/10-3/10=5/10';
+            } else {
+                fb.className = 'feedback wrong';
+                fb.innerText = '❌ Вопрос 2: 8/10-3/10=5/10';
+            }
+            testAnswered2 = true;
+            fb.style.display = 'block';
+            setTimeout(() => fb.style.display = 'none', 1500);
+        }
+        document.getElementById('scoreDisplay').innerHTML = `✅ Правильных ответов: ${testScore} / 2`;
+        if (testScore === 2) {
+            fb.className = 'feedback correct';
+            fb.innerText = '🏆 Молодец! Ты правильно ответил на все вопросы!';
+            fb.style.display = 'block';
+        }
+    }
+
+    function resetTest() {
+        testScore = 0;
+        testAnswered1 = false;
+        testAnswered2 = false;
+        document.getElementById('scoreDisplay').innerHTML = '✅ Правильных ответов: 0 / 2';
+        let fb = document.getElementById('testFeedback');
+        fb.className = 'feedback correct';
+        fb.innerText = '🔄 Тест сброшен. Попробуй ещё раз!';
+        fb.style.display = 'block';
+        setTimeout(() => fb.style.display = 'none', 1500);
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') changeSlide(-1);
+        if (e.key === 'ArrowRight') changeSlide(1);
+    });
+</script>
+</body>
+</html>
